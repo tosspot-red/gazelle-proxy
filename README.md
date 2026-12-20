@@ -21,6 +21,38 @@ You don't have to add any rate-limiting logic to any of the scripts, they can ma
 In this case, [mitmproxy](https://www.mitmproxy.org/) is a good candidate, because the rate-limiting rules can be added with a Python script.
 A single instance works for multiple Gazelle-based tracker APIs (RED and OPS tested).
 
+## Client modifications needed
+
+Tools and scripts need go through the proxy, and need to trust the CA certificate of the proxy.
+Mature tools (like [curl](https://curl.se/docs/manpage.html)) that already have configuration options for proxies and CA certificates need only slight configuration adjustments.
+Custom scripts like Python using the [requests](https://docs.python-requests.org/en/latest/user/advanced/) module need slight changes like
+
+```
+import requests
+
+session = requests.Session()
+session.proxies = { 'http':'http://127.0.0.1:8080', 'https':'http://127.0.0.1:8080' }
+session.verify = './mitmproxy-ca-cert.pem'
+response = session.get(url)
+```
+
+or
+
+```
+import requests
+
+response = requests.get(url, proxies={ 'http':'http://127.0.0.1:8080', 'https':'http://127.0.0.1:8080' }, \
+                        verify='./mitmproxy-ca-cert.pem')
+```
+
+Web browsers need a proxy configuration. Instead of forcing **all** traffic through mitmproxy with a manual single proxy setting,
+a slightly more complex configuration involving a *proxy.pac* file (see below) ensures only requests to specific domains get routed through
+the proxy. While this needs to be deployed to all computers and browsers, it also covers any userscripts running in the browser.
+
+### Security considerations
+
+Do not allow external peers to connect to the proxy, make sure the proxy is not exposed. Allow only local, trusted clients to connect.
+
 ## mitmproxy installation
 
 There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/) which we're going to install on a Synology NAS with DSM 7.4.1 as an example.

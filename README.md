@@ -1,6 +1,23 @@
 # gazelle-proxy
 mitmproxy addon that prevents violations of Gazelle API rate limits
 
+If you're a user of Gazelle-based trackers like RED or OPS, you might be making calls to
+their [Gazelle API](https://github.com/OPSnet/Gazelle/blob/master/docs/07-API.md),
+either by running tools, like [smoked-salmon](https://github.com/smokin-salmon/smoked-salmon) or [caesura](https://github.com/RogueOneEcho/caesura), or scripts of your own.
+You might also be using [userscripts](https://en.wikipedia.org/wiki/Userscript) like [RED Collector](https://gist.github.com/zotabee/acf39cf5fca0d17263f394b7bf60d8c5/raw/RED-Collector.user.js) in the browser, which can be making API calls.
+Even if you're just browsing the site with a vanilla browser, some pages make API call themselves (like to get similar artists on OPS).
+
+If you ever made too many API calls too quickly, you might have run into the rate limit imposed by the site.
+Either you got calls refused with an error 429, or even got your IP address temporarily banned.
+A script of yours might have failed in the middle of a multi-step operation you'd rather had either failed
+or succeeded as a whole.
+
+Even if you studied the specifications (newly [balance-based](https://orpheus.network/forums.php?action=viewthread&threadid=30398) on OPS, [count-per-10s](https://redacted.sh/wiki.php?action=article&id=455) on RED), you might be wondering how you should get the **sum** of all your activity safely below each limit, while still getting scripts run efficiently, schedule scripts to run automatically, **and** browsing the site without a worry.
+
+
+
+
+
 ## mitmproxy installation
 
 There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/) which we're going to install on a Synology NAS with DSM 7.4.1 as an example.

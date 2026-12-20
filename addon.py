@@ -1,3 +1,5 @@
+#!/usr/bin/env -S python3
+
 import asyncio, json, time, traceback
 from datetime import datetime
 from mitmproxy import ctx, http
@@ -26,6 +28,7 @@ queue_lock = asyncio.Lock()
 queue = []
 inflight_lock = asyncio.Lock()
 inflight = []
+window = {}
 
 # globals accessed non-concurrently
 last_summary = 0
@@ -48,7 +51,7 @@ def done():
     print('done')
 
 async def startAllCostly():
-    global endpoints, last_info, last_info_time, injected, queue, inflight, last_summary
+    global endpoints, last_info, last_info_time, injected, queue, inflight, last_summary, window
     async with last_info_lock:
         async with queue_lock:
             async with inflight_lock:
@@ -74,13 +77,15 @@ async def startAllCostly():
                     if not domain in inflight_sum:
                         inflight_sum[domain] = 0
                     if item['action'] != None and endpoints[domain] == 404:
-                        # domain does not support endpoints, use 2s rule (e.g. RED)
+                        # domain does not support endpoints, use 5/10-per-10s rule (e.g. RED)
                         action = item['action']
-                        if last_info_time[domain] == 0:
-                            last_info_time[domain] = time.time()
-                        if time.time() > last_info_time[domain] + 2:
-                            print('ready %s action=%s (last %.1fs ago)' % (domain, action, time.time() - last_info_time[domain]))
-                            last_info_time[domain] = time.time()
+                        if not domain in window:
+                            window[domain] = []
+                        window[domain] = list(filter(lambda x: x >= time.time()-10, window[domain]))
+                        limit = 10 if item['auth'] else 5
+                        if len(window[domain]) < limit:
+                            print('ready %s action=%s (window %d < limit %d)' % (domain, action, len(window[domain]), limit))
+                            window[domain].append(time.time())
                             item['event'].set()
                             continue
                     if item['action'] != None and last_info[domain] != None and endpoints[domain] != None and \
@@ -158,7 +163,8 @@ async def request(flow: Flow):
         async with queue_lock:
             queue_time = time.time()
             queue.append({'flowid':flow.id, 'client':flow.client_conn.address, 'host':flow.request.host, 'path':flow.request.path, \
-                'domain':domain, 'action':action, 'cost':cost, 'time':queue_time, 'event':event})
+                    'domain':domain, 'action':action, 'cost':cost, 'time':queue_time, 'event':event, \
+                    'auth':(b'Authorization' in flow.request.headers)})
         await event.wait()
         print('fetch %s%s cost %d delayed %.1fs' % (flow.request.host, flow.request.path, cost, time.time()-queue_time))
     except asyncio.CancelledError:
@@ -185,7 +191,8 @@ async def response(flow: Flow):
                     endpoints[domain] = 404
             else:
                 print('response %s action=%s %d %s %s' % (domain, action, flow.response.status_code, flow.response.reason, flow.response.content))
-                # response redacted.sh action=endpoint 404 Not Found b'{"status":"failure","error":"endpoint not found"}'
+                if flow.response.status_code == 429 and 'Retry-After' in flow.response.headers:
+                    print('response %s action=%s %d Retry-After: %s' % (domain, action, flow.response.status_code, flow.response.headers['Retry-After']))
             return
         print('response %s action=%s %d' % (domain, action, flow.response.status_code))
         if flow.response.headers['content-type'] != 'application/json' and \

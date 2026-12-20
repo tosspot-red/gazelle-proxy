@@ -1,0 +1,6 @@
+--- 
+web_password: "secret"
+web_open_browser: False
+scripts: [
+	'/home/mitmproxy/.mitmproxy/addon.py',
+]

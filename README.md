@@ -12,11 +12,14 @@ Either you got calls refused with an error 429, or even got your IP address temp
 A script of yours might have failed in the middle of a multi-step operation you'd rather had either failed
 or succeeded as a whole.
 
-Even if you studied the specifications (newly [balance-based](https://orpheus.network/forums.php?action=viewthread&threadid=30398) on OPS, [count-per-10s](https://redacted.sh/wiki.php?action=article&id=455) on RED), you might be wondering how you should get the **sum** of all your activity safely below each limit, while still getting scripts run efficiently, schedule scripts to run automatically, **and** browsing the site without a worry.
+Even if you studied the specifications (newly [balance-based](https://orpheus.network/forums.php?action=viewthread&threadid=30398) on OPS, [count-per-10s](https://redacted.sh/wiki.php?action=article&id=455) on RED), you might be wondering how you should get the **sum** of all your activity safely below each limit, while still getting scripts run efficiently, schedule scripts to run automatically, possibly from different computers, **and** browsing the site without a worry.
 
+If you place a single [proxy](https://en.wikipedia.org/wiki/Proxy_server) between all your clients and the Gazelle API,
+and make sure all clients (tools, scripts, browsers) use it, then the proxy is able to prevent any violations of rate limits by delaying requests when needed.
+You don't have to add any rate-limiting logic to any of the scripts, they can make requests as they please, and don't have to cooperate or coordinate in any way.
 
-
-
+In this case, [mitmproxy](https://www.mitmproxy.org/) is a good candidate, because the rate-limiting rules can be added with a Python script.
+A single instance works for multiple Gazelle-based tracker APIs (RED and OPS tested).
 
 ## mitmproxy installation
 

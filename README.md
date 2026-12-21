@@ -303,6 +303,8 @@ function FindProxyForURL(url, host) {
 ```
 
 More details [about the contents](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_PAC_file).
+Note that at least Firefox will pass empty *url* for https requests, so we can't use that to only send *ajax.php* requests through the proxy.
+But the proxy will directly pass non-API requests through without throttling.
 
 Edit your browser's proxy settings. For Firefox, it's under *Tools*, *Settings*, *Privacy and security*, *Connection and software security*, *Advanced settings*, *Proxy settings*, *Configure proxy*.
 Select *Automatic proxy configuration URL* and enter your *proxy.pac* as an URL like *file:///C:/Users/You/proxy.pac*, then click *Reload* and *OK*. 

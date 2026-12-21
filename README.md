@@ -340,16 +340,13 @@ Open the URL *https://mitm.it/* in your browser. Get around any warnings about t
 
 Download the certificate and follow the instructions appropriate for your environment. You may have to restart your browser.
 
-Try to visit RED/OPS with the browser, you should get no certificate errors anymore, and the debug log in mitmweb should show activity like
-
+Try to visit RED/OPS with the browser, you should get no certificate errors anymore, and *addon.log* should show activity like
 ```
-[15:43:54.375] fetching directly orpheus.network/forums.php?action=viewthread&threadid=30398&postid=404784
-[15:43:54.529] summary: queue empty
-[15:43:54.713] response orpheus.network/forums.php?action=viewthread&threadid=30398&postid=404784 200 
-[15:43:55.673] fetching directly orpheus.network/apple-touch-icon.png
-[15:43:55.678] fetching directly orpheus.network/favicon.ico
-[15:43:55.723] response orpheus.network/apple-touch-icon.png 200 
-[15:43:55.728] response orpheus.network/favicon.ico 200
+2026-12-21 23:52:55.598104 request redacted.sh/ajax.php?action=user&id=68997 triggering inject redacted.sh/ajax.php?action=endpoint
+2026-12-21 23:52:55.598357 request redacted.sh action=user queued and waiting
+2026-12-21 23:52:55.600847 fetching directly redacted.sh/ajax.php?action=endpoint
+2026-12-21 23:52:56.088988 response redacted.sh does not support action=endpoint
+2026-12-21 23:52:56.130744 ready redacted.sh action=user (window 0 < limit 10)
+2026-12-21 23:52:56.131311 fetch redacted.sh/ajax.php?action=user&id=68997 cost 0 delayed 0.5s
+2026-12-21 23:52:56.608758 response redacted.sh action=user 200
 ```
-
-You should now also find a text file *addon.log* in the folder where *addon.py* resides, with similar content.

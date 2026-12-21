@@ -27,22 +27,21 @@ Tools and scripts need go through the proxy, and need to trust the CA certificat
 Mature tools (like [curl](https://curl.se/docs/manpage.html)) that already have configuration options for proxies and CA certificates need only slight configuration adjustments.
 Custom scripts like Python using the [requests](https://docs.python-requests.org/en/latest/user/advanced/) module need slight changes like
 
-```
+```diff
 import requests
 
-session = requests.Session()
-session.proxies = { 'http':'http://127.0.0.1:8080', 'https':'http://127.0.0.1:8080' }
-session.verify = './mitmproxy-ca-cert.pem'
-response = session.get(url)
+-response = requests.get(url)
++response = requests.get(url, proxies={ 'http':'http://ip:8080', 'https':'http://ip:8080' }, \
++                             verify='/path/to/mitmproxy-ca-cert.pem')
 ```
 
 or
 
-```
-import requests
-
-response = requests.get(url, proxies={ 'http':'http://127.0.0.1:8080', 'https':'http://127.0.0.1:8080' }, \
-                        verify='./mitmproxy-ca-cert.pem')
+```diff
+session = requests.Session()
++session.proxies = { 'http':'http://ip:8080', 'https':'http://ip:8080' }
++session.verify = '/path/to/mitmproxy-ca-cert.pem'
+response = session.get(url)
 ```
 
 Web browsers need a proxy configuration. Instead of forcing **all** traffic through mitmproxy with a manual single proxy setting,

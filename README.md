@@ -253,7 +253,7 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 </pre>
 </details>
 
-## mitmproxy installation
+## Running mitmproxy
 
 There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/), which we're going to install on Windows and Synology as examples.
 
@@ -300,19 +300,9 @@ Click *Next*, then *Done* to create and start the container.
 If the container doesn't start or unexpectedly stops after starting, check under *Details* then *Log*.
 </details>
 
-## mitmweb
+Once you see a new file *addon.log* where you put *addon.py*, congratulations, the proxy is running and ready!
 
-You can access **mitmweb**, the web interface to **mitmproxy**, by opening the URL *http://ip-of-your-proxy:8081/* in your browser:
-
-<img width="640" src="https://github.com/user-attachments/assets/c785d9d6-6331-4ec8-972e-2777b5641838" />
-
-Login with your web password from *config.yaml*.
-
-<img width="1000" src="https://github.com/user-attachments/assets/86845f14-0db2-40a3-b5b0-5112e21794f5" />
-
-Click *Options*, turn on *Display Event Log* and the *debug* checkbox at the bottom right. You should see messages from *addon.py* like *summary: queue empty*.
-
-Congratulations, your mitmproxy is up and running! Next step is to get your web browser to use it.
+The next step is to get your web browser to use it.
 
 ## Browser proxy configuration
 

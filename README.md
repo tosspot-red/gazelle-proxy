@@ -340,7 +340,9 @@ Note that at least Firefox will pass empty *url* for https requests, so we can't
 But the proxy will directly pass non-API requests through without throttling.
 
 Edit your browser's proxy settings. For Firefox, it's under *Tools*, *Settings*, *Privacy and security*, *Connection and software security*, *Advanced settings*, *Proxy settings*, *Configure proxy*.
-Select *Automatic proxy configuration URL* and enter your *proxy.pac* as an URL like *file:///C:/Users/You/proxy.pac*, then click *Reload* and *OK*. 
+Select *Automatic proxy configuration URL* and enter your *proxy.pac* as an URL like *file:///C:/Users/name/proxy.pac*, then click *Reload* and *OK*.
+
+Other browsers may use the system's proxy settings, on Windows see *Settings*, *Network & internet*, *Proxy*, *Use setup script* with your *file://C:/Users/name/proxy.pac*.
 
 ## Importing the CA certificate
 

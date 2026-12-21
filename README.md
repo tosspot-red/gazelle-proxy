@@ -54,9 +54,107 @@ the proxy. While this needs to be deployed to all computers and browsers, it als
 Do not allow external peers to connect to the proxy, make sure the proxy is not exposed. Allow only local, trusted clients to connect.
 The default for option [block_global](https://docs.mitmproxy.org/stable/concepts/options/) (Block connections from public IP addresses) is True already.
 
+## Running mitmproxy
+
+There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/), which we're going to install on Windows and Synology as examples.
+
+I recommend running ```mitmdump``` instead of plain ```mitmproxy``` or ```mitmweb```.
+While the text- and web-based interface are nice to have, they are known to run out of memory sooner or later,
+because they accumulate all flows in memory.
+
+First decide on a folder that will get mapped to */home/mitmproxy/.mitmproxy/* for the Docker image, and put the *addon.py* script inside.
+
+<details>
+<summary>Docker Desktop on Windows</summary>
+
+Install [Docker Desktop](https://docs.docker.com/get-docker/desktop/). Open the Start menu, type *PowerShell*, then select *Windows PowerShell*.
+
+Run the following commands, replacing *C:/Users/name/.mitmproxy* with your own folder containing *addon.py*:
+
+```
+docker pull mitmproxy/mitmproxy:latest
+docker run --rm -it -v C:/Users/name/.mitmproxy:/home/mitmproxy/.mitmproxy -p 8080:8080 mitmproxy/mitmproxy mitmdump -s ~/.mitmproxy/addon.py !~all
+```
+</details>
+
+<details>
+<summary>Synology DSM 7.x Container Manager</summary>
+
+Open *Container Manager*, select *Registry*, type *mitmproxy* in the search box, select the official *mitmproxy/mitmproxy*, then click *Download* and choose tag *latest*.
+
+<img width="1493" height="733" alt="dsm-container-manager-registry" src="https://github.com/user-attachments/assets/34abcfee-0bc5-4cc0-9537-00757f434118" />
+
+Select *Container* and click *Create*
+
+<img width="1280" src="https://github.com/user-attachments/assets/ec9b954c-28ce-4764-9c53-125fa4d3e392" />
+
+Select image *mitmproxy/mitmproxy:latest*, choose a name, optionally limit resources, then click *Next*
+
+Choose a port which is still available on the NAS, I'm using the default *8080*, and put them in the field on the left.
+
+Map the volume */home/mitmproxy/.mitmproxy* of the container to a folder on the NAS that contains *addon.py".
+
+<img width="640" src="https://github.com/user-attachments/assets/91d49777-274d-4ad6-af2b-daf53e34a158" />
+
+Set *Network* to *host* and *Command* to ```mitmdump -s ~/.mitmproxy/addon.py !~all``` 
+
+<img width="640" src="https://github.com/user-attachments/assets/fbda4fa4-be77-46e4-8910-ccaefa4db87e" />
+
+Click *Next*, then *Done* to create and start the container.
+
+If the container doesn't start or unexpectedly stops after starting, check under *Details* then *Log*.
+</details>
+
+Once you see a new file *addon.log* where you put *addon.py*, congratulations, the proxy is running and ready!
+
+The next step is to get your web browser to use it.
+
+## Browser proxy configuration
+
+Create a file *proxy.pac* and edit it with a text editor, replacing *ip-of-your-proxy*
+
+```
+function FindProxyForURL(url, host) {
+	if (host == "orpheus.network" || host == "redacted.sh" || host == "mitm.it") {
+		return "PROXY ip-of-your-proxy:8080";
+	}
+	return "DIRECT";
+}
+```
+
+More details [about the contents](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_PAC_file).
+Note that at least Firefox will pass empty *url* for https requests, so we can't use that to only send *ajax.php* requests through the proxy.
+But the proxy will directly pass non-API requests through without throttling.
+
+Edit your browser's proxy settings. For Firefox, it's under *Tools*, *Settings*, *Privacy and security*, *Connection and software security*, *Advanced settings*, *Proxy settings*, *Configure proxy*.
+Select *Automatic proxy configuration URL* and enter your *proxy.pac* as an URL like *file:///C:/Users/name/proxy.pac*, then click *Reload* and *OK*.
+
+Other browsers may use the system's proxy settings, on Windows see *Settings*, *Network & internet*, *Proxy*, *Use setup script* with your *file://C:/Users/name/proxy.pac*.
+
+## Importing the CA certificate
+
+Did you notice the *mitm.it* in the *proxy.pac*? This is a special domain used by mitmproxy to aid in downloading its CA certificate.
+
+Open the URL *https://mitm.it/* in your browser. Get around any warnings about the self-signed certificate. You should get a page like this:
+
+<img width="500" src="https://github.com/user-attachments/assets/93246481-b4c8-4ae8-b389-47890bc3c413" />
+
+Download the certificate and follow the instructions appropriate for your environment. You may have to restart your browser.
+
+Try to visit RED/OPS with the browser, you should get no certificate errors anymore, and *addon.log* should show activity like
+```
+2026-12-21 23:52:55.598104 request redacted.sh/ajax.php?action=user&id=68997 triggering inject redacted.sh/ajax.php?action=endpoint
+2026-12-21 23:52:55.598357 request redacted.sh action=user queued and waiting
+2026-12-21 23:52:55.600847 fetching directly redacted.sh/ajax.php?action=endpoint
+2026-12-21 23:52:56.088988 response redacted.sh does not support action=endpoint
+2026-12-21 23:52:56.130744 ready redacted.sh action=user (window 0 < limit 10)
+2026-12-21 23:52:56.131311 fetch redacted.sh/ajax.php?action=user&id=68997 cost 0 delayed 0.5s
+2026-12-21 23:52:56.608758 response redacted.sh action=user 200
+```
+
 ## Demonstration
 
-The script *hammer.py* creates eight threads running in parallel.
+The provided script *hammer.py* creates eight threads running in parallel.
 Each thread executes its requests sequentially, waiting for a response before sending the next request.
 The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `26*500 + 6*10,000 = 73,000` and don't fit one window.
 
@@ -252,101 +350,3 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 00:01.016389 thread 8 orpheus  browse     03/03  response after 00:00.204853
 </pre>
 </details>
-
-## Running mitmproxy
-
-There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/), which we're going to install on Windows and Synology as examples.
-
-I recommend running ```mitmdump``` instead of plain ```mitmproxy``` or ```mitmweb```.
-While the text- and web-based interface are nice to have, they are known to run out of memory sooner or later,
-because they accumulate all flows in memory.
-
-First decide on a folder that will get mapped to */home/mitmproxy/.mitmproxy/* for the Docker image, and put the *addon.py* script inside.
-
-<details>
-<summary>Docker Desktop on Windows</summary>
-
-Install [Docker Desktop](https://docs.docker.com/get-docker/desktop/). Open the Start menu, type *PowerShell*, then select *Windows PowerShell*.
-
-Run the following commands, replacing *C:/Users/name/.mitmproxy* with your own folder containing *addon.py*:
-
-```
-docker pull mitmproxy/mitmproxy:latest
-docker run --rm -it -v C:/Users/name/.mitmproxy:/home/mitmproxy/.mitmproxy -p 8080:8080 mitmproxy/mitmproxy mitmdump -s ~/.mitmproxy/addon.py !~all
-```
-</details>
-
-<details>
-<summary>Synology DSM 7.x Container Manager</summary>
-
-Open *Container Manager*, select *Registry*, type *mitmproxy* in the search box, select the official *mitmproxy/mitmproxy*, then click *Download* and choose tag *latest*.
-
-<img width="1493" height="733" alt="dsm-container-manager-registry" src="https://github.com/user-attachments/assets/34abcfee-0bc5-4cc0-9537-00757f434118" />
-
-Select *Container* and click *Create*
-
-<img width="1280" src="https://github.com/user-attachments/assets/ec9b954c-28ce-4764-9c53-125fa4d3e392" />
-
-Select image *mitmproxy/mitmproxy:latest*, choose a name, optionally limit resources, then click *Next*
-
-Choose a port which is still available on the NAS, I'm using the default *8080*, and put them in the field on the left.
-
-Map the volume */home/mitmproxy/.mitmproxy* of the container to a folder on the NAS that contains *addon.py".
-
-<img width="640" src="https://github.com/user-attachments/assets/91d49777-274d-4ad6-af2b-daf53e34a158" />
-
-Set *Network* to *host* and *Command* to ```mitmdump -s ~/.mitmproxy/addon.py !~all``` 
-
-<img width="640" src="https://github.com/user-attachments/assets/fbda4fa4-be77-46e4-8910-ccaefa4db87e" />
-
-Click *Next*, then *Done* to create and start the container.
-
-If the container doesn't start or unexpectedly stops after starting, check under *Details* then *Log*.
-</details>
-
-Once you see a new file *addon.log* where you put *addon.py*, congratulations, the proxy is running and ready!
-
-The next step is to get your web browser to use it.
-
-## Browser proxy configuration
-
-Create a file *proxy.pac* and edit it with a text editor, replacing *ip-of-your-proxy*
-
-```
-function FindProxyForURL(url, host) {
-	if (host == "orpheus.network" || host == "redacted.sh" || host == "mitm.it") {
-		return "PROXY ip-of-your-proxy:8080";
-	}
-	return "DIRECT";
-}
-```
-
-More details [about the contents](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_PAC_file).
-Note that at least Firefox will pass empty *url* for https requests, so we can't use that to only send *ajax.php* requests through the proxy.
-But the proxy will directly pass non-API requests through without throttling.
-
-Edit your browser's proxy settings. For Firefox, it's under *Tools*, *Settings*, *Privacy and security*, *Connection and software security*, *Advanced settings*, *Proxy settings*, *Configure proxy*.
-Select *Automatic proxy configuration URL* and enter your *proxy.pac* as an URL like *file:///C:/Users/name/proxy.pac*, then click *Reload* and *OK*.
-
-Other browsers may use the system's proxy settings, on Windows see *Settings*, *Network & internet*, *Proxy*, *Use setup script* with your *file://C:/Users/name/proxy.pac*.
-
-## Importing the CA certificate
-
-Did you notice the *mitm.it* in the *proxy.pac*? This is a special domain used by mitmproxy to aid in downloading its CA certificate.
-
-Open the URL *https://mitm.it/* in your browser. Get around any warnings about the self-signed certificate. You should get a page like this:
-
-<img width="500" src="https://github.com/user-attachments/assets/93246481-b4c8-4ae8-b389-47890bc3c413" />
-
-Download the certificate and follow the instructions appropriate for your environment. You may have to restart your browser.
-
-Try to visit RED/OPS with the browser, you should get no certificate errors anymore, and *addon.log* should show activity like
-```
-2026-12-21 23:52:55.598104 request redacted.sh/ajax.php?action=user&id=68997 triggering inject redacted.sh/ajax.php?action=endpoint
-2026-12-21 23:52:55.598357 request redacted.sh action=user queued and waiting
-2026-12-21 23:52:55.600847 fetching directly redacted.sh/ajax.php?action=endpoint
-2026-12-21 23:52:56.088988 response redacted.sh does not support action=endpoint
-2026-12-21 23:52:56.130744 ready redacted.sh action=user (window 0 < limit 10)
-2026-12-21 23:52:56.131311 fetch redacted.sh/ajax.php?action=user&id=68997 cost 0 delayed 0.5s
-2026-12-21 23:52:56.608758 response redacted.sh action=user 200
-```

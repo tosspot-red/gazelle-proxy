@@ -257,27 +257,18 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 
 There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/), which we're going to install on Windows and Synology as examples.
 
-First decide on a folder that will get mapped to */home/mitmproxy/.mitmproxy/* for the Docker image, and put the *addon.py* script and configuration file *config.yaml* inside. Edit *config.yaml* with a text editor and set a password:
-
-```
----
-web_password: "secret"
-web_open_browser: False
-scripts: [
-        '/home/mitmproxy/.mitmproxy/addon.py',
-]
-```
+First decide on a folder that will get mapped to */home/mitmproxy/.mitmproxy/* for the Docker image, and put the *addon.py* script inside.
 
 <details>
 <summary>Docker Desktop on Windows</summary>
 
 Install [Docker Desktop](https://docs.docker.com/get-docker/desktop/). Open the Start menu, type *PowerShell*, then select *Windows PowerShell*.
 
-Run the following commands, replacing *C:/Users/name/.mitmproxy* with your own folder containing *config.yaml* and *addon.py*:
+Run the following commands, replacing *C:/Users/name/.mitmproxy* with your own folder containing *addon.py*:
 
 ```
 docker pull mitmproxy/mitmproxy:latest
-docker run --rm -it -v C:/Users/name/.mitmproxy:/home/mitmproxy/.mitmproxy -p 8080:8080 -p 8081:8081 mitmproxy/mitmproxy mitmweb --web-host 0.0.0.0
+docker run --rm -it -v C:/Users/name/.mitmproxy:/home/mitmproxy/.mitmproxy -p 8080:8080 mitmproxy/mitmproxy mitmdump -s ~/.mitmproxy/addon.py !~all
 ```
 </details>
 
@@ -294,17 +285,17 @@ Select *Container* and click *Create*
 
 Select image *mitmproxy/mitmproxy:latest*, choose a name, optionally limit resources, then click *Next*
 
-Choose two ports which are still available on the NAS, I'm using the defaults *8080* and *8081*, and put them in the two fields on the left.
+Choose a port which is still available on the NAS, I'm using the default *8080*, and put them in the field on the left.
 
-Map the volume */home/mitmproxy/.mitmproxy* of the container to a folder on the NAS that contains *config.yaml* and *addon.py".
+Map the volume */home/mitmproxy/.mitmproxy* of the container to a folder on the NAS that contains *addon.py".
 
-<img width="640" src="https://github.com/user-attachments/assets/8ffc8775-ce3c-46ca-98c7-4c22cd854465" />
+<img width="640" src="https://github.com/user-attachments/assets/91d49777-274d-4ad6-af2b-daf53e34a158" />
 
-Set *Network* to *host* and *Command* to *mitmweb --web-host 0.0.0.0* 
+Set *Network* to *host* and *Command* to ```mitmdump -s ~/.mitmproxy/addon.py !~all``` 
 
-<img width="640" src="https://github.com/user-attachments/assets/4265ffea-fff5-48f1-b694-907ac7e061f9" />
+<img width="640" src="https://github.com/user-attachments/assets/fbda4fa4-be77-46e4-8910-ccaefa4db87e" />
 
-Click *Done* to create and start the container.
+Click *Next*, then *Done* to create and start the container.
 
 If the container doesn't start or unexpectedly stops after starting, check under *Details* then *Log*.
 </details>

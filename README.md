@@ -57,12 +57,11 @@ Do not allow external peers to connect to the proxy, make sure the proxy is not 
 
 The script *hammer.py* creates eight threads running in parallel.
 Each thread executes its requests sequentially, waiting for a response before sending the next request.
-Threads 1 to 4 fetch *action=user* ten times each from RED,
-threads 5 & 6 fetch *action=endpoint* (cost 500) 13 times each from OPS,
-and threads 7 & 8 fetch *action=browse* (cost 10,000) 3 times each from OPS.
 The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `26*500 + 6*10,000 = 73,000` and don't fit one window.
 
-```
+<details>
+<summary>thread 1: fetching <i>action=user</i> from RED 10 times</summary>
+<pre>
 00:00.000979 thread 1 started
 00:00.001233 thread 1 redacted user       01/10  request
 00:03.243436 thread 1 redacted user       01/10  response after 00:03.242222
@@ -84,9 +83,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 01:07.359592 thread 1 redacted user       09/10  response after 00:08.068165
 01:07.359646 thread 1 redacted user       10/10  request
 01:15.326921 thread 1 redacted user       10/10  response after 00:07.967289
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 2: fetching <i>action=user</i> from RED 10 times</summary>
+<pre>
 00:00.001448 thread 2 started
 00:00.001619 thread 2 redacted user       01/10  request
 00:06.998214 thread 2 redacted user       01/10  response after 00:06.996615
@@ -108,9 +109,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 01:11.319869 thread 2 redacted user       09/10  response after 00:08.035917
 01:11.319913 thread 2 redacted user       10/10  request
 01:19.360741 thread 2 redacted user       10/10  response after 00:08.040843
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 3: fetching <i>action=user</i> from RED 10 times</summary>
+<pre>
 00:00.001945 thread 3 started
 00:00.002077 thread 3 redacted user       01/10  request
 00:00.908862 thread 3 redacted user       01/10  response after 00:00.906801
@@ -132,9 +135,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 01:05.287827 thread 3 redacted user       09/10  response after 00:08.015154
 01:05.287872 thread 3 redacted user       10/10  request
 01:13.325471 thread 3 redacted user       10/10  response after 00:08.037613
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 4: fetching <i>action=user</i> from RED 10 times</summary>
+<pre>
 00:00.002577 thread 4 started
 00:00.002775 thread 4 redacted user       01/10  request
 00:05.018333 thread 4 redacted user       01/10  response after 00:05.015577
@@ -156,9 +161,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 01:09.344133 thread 4 redacted user       09/10  response after 00:08.086696
 01:09.344188 thread 4 redacted user       10/10  request
 01:17.341294 thread 4 redacted user       10/10  response after 00:07.997121
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 5: fetching <i>action=endpoint</i> from OPS (cost 500) 13 times</summary>
+<pre>
 00:00.002968 thread 5 started
 00:00.003125 thread 5 orpheus  endpoint   01/13  request
 00:00.608609 thread 5 orpheus  endpoint   01/13  response after 00:00.605502
@@ -186,9 +193,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 01:01.072384 thread 5 orpheus  endpoint   12/13  response after 00:00.224726
 01:01.072432 thread 5 orpheus  endpoint   13/13  request
 01:01.280942 thread 5 orpheus  endpoint   13/13  response after 00:00.208527
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 6: fetching <i>action=endpoint</i> from OPS (cost 500) 13 times</summary>
+<pre>
 00:00.003450 thread 6 started
 00:00.003658 thread 6 orpheus  endpoint   01/13  request
 00:00.694239 thread 6 orpheus  endpoint   01/13  response after 00:00.690597
@@ -216,9 +225,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 01:01.077045 thread 6 orpheus  endpoint   12/13  response after 00:00.224658
 01:01.077097 thread 6 orpheus  endpoint   13/13  request
 01:01.282054 thread 6 orpheus  endpoint   13/13  response after 00:00.204974
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 7: fetching <i>action=browse</i> from OPS (cost 10000) 3 times</summary>
+<pre>
 00:00.003549 thread 7 started
 00:00.005914 thread 7 orpheus  browse     01/03  request
 00:00.688315 thread 7 orpheus  browse     01/03  response after 00:00.682417
@@ -226,9 +237,11 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 00:00.931926 thread 7 orpheus  browse     02/03  response after 00:00.243586
 00:00.931978 thread 7 orpheus  browse     03/03  request
 01:00.773066 thread 7 orpheus  browse     03/03  response after 00:59.841104
-```
-
-```
+</pre>
+</details>
+<details>
+<summary>thread 8: fetching <i>action=browse</i> from OPS (cost 10,000) 3 times</summary>
+<pre>
 00:00.003761 thread 8 started
 00:00.006176 thread 8 orpheus  browse     01/03  request
 00:00.603538 thread 8 orpheus  browse     01/03  response after 00:00.597379
@@ -236,7 +249,8 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 00:00.811509 thread 8 orpheus  browse     02/03  response after 00:00.207943
 00:00.811553 thread 8 orpheus  browse     03/03  request
 00:01.016389 thread 8 orpheus  browse     03/03  response after 00:00.204853
-```
+</pre>
+</details>
 
 ## mitmproxy installation
 
@@ -252,6 +266,21 @@ scripts: [
         '/home/mitmproxy/.mitmproxy/addon.py',
 ]
 ```
+
+<details>
+<summary>Docker Desktop on Windows</summary>
+
+Install [Docker Desktop](https://docs.docker.com/get-docker/desktop/). Open the Start menu, type *PowerShell*, then select *Windows PowerShell*.
+
+Run the following command, replacing *C:/Users/name/.mitmproxy* with your own folder containing *config.yaml* and *addon.py*:
+
+```
+docker run --rm -it -v C:/Users/name/.mitmproxy:/home/mitmproxy/.mitmproxy -p 127.0.0.1:8080:8080 -p 127.0.0.1:8081:8081 mitmproxy/mitmproxy mitmweb --web-host 0.0.0.0
+```
+</details>
+
+<details>
+<summary>Synology DSM 7.x Container Manager</summary>
 
 Open *Container Manager*, select *Registry*, type *mitmproxy* in the search box, select the official *mitmproxy/mitmproxy*, then click *Download* and choose tag *latest*.
 
@@ -276,6 +305,7 @@ Set *Network* to *host* and *Command* to *mitmweb --web-host 0.0.0.0*
 Click *Done* to create and start the container.
 
 If the container doesn't start or unexpectedly stops after starting, check under *Details* then *Log*.
+</details>
 
 Open URL *http://ip-of-your-nas:8081/* in your browser
 

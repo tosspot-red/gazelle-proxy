@@ -257,6 +257,10 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 
 There are several options for [installing mitmproxy](https://docs.mitmproxy.org/stable/overview/installation/), including a [Docker image](https://hub.docker.com/r/mitmproxy/mitmproxy/), which we're going to install on Windows and Synology as examples.
 
+I recommend running ```mitmdump``` instead of plain ```mitmproxy``` or ```mitmweb```.
+While the text- and web-based interface are nice to have, they are known to run out of memory sooner or later,
+because they accumulate all flows in memory.
+
 First decide on a folder that will get mapped to */home/mitmproxy/.mitmproxy/* for the Docker image, and put the *addon.py* script inside.
 
 <details>

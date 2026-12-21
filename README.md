@@ -51,6 +51,7 @@ the proxy. While this needs to be deployed to all computers and browsers, it als
 ### Security considerations
 
 Do not allow external peers to connect to the proxy, make sure the proxy is not exposed. Allow only local, trusted clients to connect.
+The default for option [block_global](https://docs.mitmproxy.org/stable/concepts/options/) (Block connections from public IP addresses) is True already.
 
 ## Demonstration
 

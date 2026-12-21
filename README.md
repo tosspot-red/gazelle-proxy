@@ -295,14 +295,8 @@ Create a file *proxy.pac* and edit it with a text editor, replacing *ip-of-your-
 
 ```
 function FindProxyForURL(url, host) {
-	if (host == "mitm.it") {
-		return "PROXY ip-of-your-nas:8080";
-	}
-	if ((host == "orpheus.network") || (host != "style.orpheus.network" && shExpMatch(host, "*.orpheus.network"))) {
-		return "PROXY ip-of-your-nas:8080";
-	}
-	if (host == "redacted.sh") {
-		return "PROXY ip-of-your-nas:8080";
+	if (host == "orpheus.network" || host == "redacted.sh" || host == "mitm.it") {
+		return "PROXY 192.168.178.2:8080";
 	}
 	return "DIRECT";
 }

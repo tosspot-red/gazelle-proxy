@@ -199,6 +199,9 @@ async def response(flow: Flow):
                 not flow.response.headers['content-type'].startswith('application/json;'):
             print('response %s action=%s content-type %s' % (domain, action, flow.response.headers['content-type']))
             return
+        if action in ['upload_section', 'preview', 'clear_user_notification']:
+            # those actually return HTML, even though content-type: application/json
+            return
         try:
             j = json.loads(flow.response.content.decode('utf-8'))
         except:

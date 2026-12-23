@@ -46,7 +46,7 @@ response = session.get(url)
 
 Web browsers need a proxy configuration (see [below](#browser-proxy-configuration)).
 Instead of forcing **all** traffic through mitmproxy with a manual single proxy setting,
-a slightly more complex configuration involving a *proxy.pac* file (see below) ensures only requests to specific domains get routed through
+a slightly more complex configuration involving a *proxy.pac* file ensures only requests to specific domains get routed through
 the proxy. While this needs to be deployed to all computers and browsers, it also covers any userscripts running in the browser.
 
 ### Security considerations

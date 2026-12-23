@@ -2,7 +2,7 @@
 mitmproxy addon that prevents violations of Gazelle API rate limits
 
 If you're a user of Gazelle-based trackers like RED or OPS, you might be making calls to
-their [Gazelle API](https://github.com/OPSnet/Gazelle/blob/master/docs/07-API.md),
+their [API](https://github.com/OPSnet/Gazelle/blob/master/docs/07-API.md),
 either by running tools, like [smoked-salmon](https://github.com/smokin-salmon/smoked-salmon) or [caesura](https://github.com/RogueOneEcho/caesura), or scripts of your own.
 You might also be using [userscripts](https://en.wikipedia.org/wiki/Userscript) like [RED Collector](https://gist.github.com/zotabee/acf39cf5fca0d17263f394b7bf60d8c5/raw/RED-Collector.user.js) in the browser, which can be making API calls.
 Even if you're just browsing the site with a vanilla browser, some pages make API call themselves (like to get similar artists on OPS).

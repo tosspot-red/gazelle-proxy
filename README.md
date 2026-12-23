@@ -60,7 +60,7 @@ There are several options for [installing mitmproxy](https://docs.mitmproxy.org/
 
 I recommend running ```mitmdump``` instead of plain ```mitmproxy``` or ```mitmweb```.
 While the text- and web-based interface are nice to have, they are known to run out of memory sooner or later,
-because they accumulate all flows in memory.
+because they accumulate all flows in memory[^1].
 
 First decide on a folder that will get mapped to */home/mitmproxy/.mitmproxy/* for the Docker image, and put the *addon.py* script inside.
 
@@ -350,3 +350,5 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 00:01.016389 thread 8 orpheus  browse     03/03  response after 00:00.204853
 </pre>
 </details>
+
+[^1]: https://github.com/mitmproxy/mitmproxy/issues/3007

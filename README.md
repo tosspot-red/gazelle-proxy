@@ -351,6 +351,5 @@ The initial balance for a ttl=60s window on OPS is 60,000. The OPS calls total `
 </pre>
 </details>
 
-[^1]: [discussion #7288](https://github.com/mitmproxy/mitmproxy/discussions/7288)  
-    [mitmproxy issue #3007](https://github.com/mitmproxy/mitmproxy/issues/3007)  
+[^1]: GitHub [discussion #7288](https://github.com/mitmproxy/mitmproxy/discussions/7288), [issue #3007](https://github.com/mitmproxy/mitmproxy/issues/3007)  
 
